@@ -1,22 +1,18 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
-import 'demo_auth.dart';
-import 'login_screen.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  void logout(BuildContext context) {
-    DemoAuth.logout();
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
-      (route) => false,
-    );
+  Future<void> logout() async {
+    await FirebaseAuth.instance.signOut();
   }
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    final label = user?.email ?? 'Student';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
@@ -24,7 +20,7 @@ class HomePage extends StatelessWidget {
           IconButton(
             tooltip: 'Logout',
             icon: const Icon(Icons.logout),
-            onPressed: () => logout(context),
+            onPressed: logout,
           ),
         ],
       ),
@@ -34,7 +30,7 @@ class HomePage extends StatelessWidget {
           const Icon(Icons.home, size: 80, color: Colors.indigo),
           const SizedBox(height: 16),
           Text(
-            'Welcome, ${DemoAuth.currentUsername ?? 'Student'}!',
+            'Welcome, $label!',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
           ),
